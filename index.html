@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波蘭住宿比較</title>
+<style>
+/* Layout idea: Apple-style single column, segmented tabs, one data table per city that collapses to cards on phones */
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --ink:#1d1d1f; --mute:#6e6e73; --line:#d2d2d7;
+  --accent:#0071e3; --good:#1a7f37; --warn:#b25e00; --bad:#c62828; --chip:#ececf0;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --mute:#a1a1a6; --line:#3a3a3c;
+    --accent:#2997ff; --good:#4cd964; --warn:#ffb340; --bad:#ff6961; --chip:#2c2c2e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000; --card:#1c1c1e; --ink:#f5f5f7; --mute:#a1a1a6; --line:#3a3a3c;
+  --accent:#2997ff; --good:#4cd964; --warn:#ffb340; --bad:#ff6961; --chip:#2c2c2e; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 16px 72px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(21px,3.2vw,28px);letter-spacing:-.01em;margin:36px 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:65ch}
+.seg{display:flex;gap:2px;background:var(--chip);padding:3px;border-radius:10px;overflow-x:auto;position:sticky;top:8px;z-index:5;scrollbar-width:none}
+.seg button{flex:1 0 auto;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:500;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button[aria-selected="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+section[hidden]{display:none}
+.card{background:var(--card);border-radius:18px;padding:18px 20px;border:1px solid var(--line)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.pill.blue{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tools span{color:var(--mute);font-size:13px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:5px 12px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{min-width:200px}
+td .t{font-weight:600}
+.small{font-size:12.5px;color:var(--mute)}
+.price{font-weight:700;font-size:16px;white-space:nowrap}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{text-decoration:none;opacity:.9}
+.note{border-left:3px solid var(--warn);padding:8px 14px;margin:14px 0;background:color-mix(in srgb,var(--warn) 9%,transparent);border-radius:0 10px 10px 0}
+.route{margin-bottom:12px}
+.route h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{display:grid;grid-template-columns:130px 1fr 1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-top:10px;font-size:13.5px}
+.opt>div{background:var(--card);padding:10px 12px}
+.opt .h{color:var(--mute);font-weight:600;font-size:12px}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+footer{margin-top:40px;color:var(--mute);font-size:12.5px}
+@media (max-width:760px){
+  .opt{grid-template-columns:1fr}
+  table.rt{min-width:0}
+  table.rt thead{display:none}
+  table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+  table.rt tr{padding:12px 6px;border-bottom:1px solid var(--line)}
+  table.rt tr:last-child{border-bottom:0}
+  table.rt td{border:0;padding:4px 12px;display:flex;gap:10px;justify-content:space-between}
+  table.rt td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;flex:0 0 76px}
+  table.rt td>*,table.rt td>div{text-align:right}
+  table.rt td.n{display:block;min-width:0}
+  table.rt td.n::before{display:none}
+  table.rt td.n>*{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>波蘭住宿比較</h1>
+  <p class="sub">格但斯克 12/18–12/22（4 人）與華沙 12/22–12/26（3 人）。價格為 Airbnb 結帳頁總價（TWD，含清潔費、服務費與稅），2026/11/27 晚間查詢，之後可能變動。</p>
+
+  <div class="seg" role="tablist" aria-label="頁面">
+    <button role="tab" aria-selected="true" data-tab="sum">總覽</button>
+    <button role="tab" aria-selected="false" data-tab="gdn">格但斯克</button>
+    <button role="tab" aria-selected="false" data-tab="waw">華沙</button>
+    <button role="tab" aria-selected="false" data-tab="trn">交通</button>
+    <button role="tab" aria-selected="false" data-tab="ext">華沙其他選項</button>
+  </div>
+
+  <!-- 總覽 -->
+  <section id="sum" aria-label="總覽">
+    <h2>我的建議</h2>
+    <div class="grid">
+      <div class="card">
+        <span class="pill good">格但斯克首選</span>
+        <h3 style="margin-top:8px">Wałowa Vintage 42</h3>
+        <div class="price">$14,018 TWD</div>
+        <p class="small" style="margin:6px 0">52 m²，步行 10 分到車站，有洗衣機。床：2 張單人床＋1 張小型雙人床＋沙發床，4 人睡得最舒服。</p>
+        <a class="btn" href="https://zh-t.airbnb.com/rooms/917264750402611976?adults=4&check_in=2026-12-18&check_out=2026-12-22" target="_blank" rel="noopener">在 Airbnb 開啟</a>
+      </div>
+      <div class="card">
+        <span class="pill good">華沙首選</span>
+        <h3 style="margin-top:8px">Sunny A/C flat near Central Station</h3>
+        <div class="price">$12,065 TWD</div>
+        <p class="small" style="margin:6px 0">三間裡最便宜，步行 15 分到華沙中央車站。床：標準雙人床＋單人床＋沙發床，有洗衣機與冷氣。</p>
+        <a class="btn" href="https://zh-t.airbnb.com/rooms/24383927?adults=3&check_in=2026-12-22&check_out=2026-12-26" target="_blank" rel="noopener">在 Airbnb 開啟</a>
+      </div>
+      <div class="card">
+        <span class="pill blue">華沙備選</span>
+        <h3 style="margin-top:8px">Green courtyards of Muranow</h3>
+        <div class="price">$12,230 TWD</div>
+        <p class="small" style="margin:6px 0">不在你的清單內。特大雙人床＋小型雙人床＋沙發床，有洗衣機與烘乾機。評價只有 32 則。</p>
+        <a class="btn" href="https://zh-t.airbnb.com/rooms/1451487625150632506?adults=3&check_in=2026-12-22&check_out=2026-12-26" target="_blank" rel="noopener">在 Airbnb 開啟</a>
+      </div>
+    </div>
+    <div class="note"><b>日期要注意：</b>你的格但斯克清單存的是 12/18–12/21（3 晚），不是 12/18–12/22。我已全部用 12/18–12/22、4 人重查，清單原本顯示的價格不適用。清單 11 間中，有 4 間 12/18–12/21 就已不開放，所以不列入。</div>
+    <h2>交通重點</h2>
+    <ul class="tight">
+      <li>格但斯克車站到機場：公車 210 約 35–40 分、4.80 PLN；火車要在 Wrzeszcz 轉乘，約 45–60 分。</li>
+      <li>格但斯克到華沙：Pendolino 約 2 小時 30 分到 2 小時 45 分，聖誕前夕票價浮動，建議現在就訂。</li>
+      <li>華沙中央車站到蕭邦機場：SKM S2/S3 約 20–25 分、4.40 PLN。</li>
+    </ul>
+    <p class="small">細節在「交通」分頁。</p>
+  </section>
+
+  <!-- 格但斯克 -->
+  <section id="gdn" hidden aria-label="格但斯克">
+    <h2>格但斯克 12/18–12/22，4 人</h2>
+    <p class="sub">7 間可訂。步行時間來自 Google 地圖，起點是 Airbnb 顯示的大概位置，實際地址訂房後才會公開，請當作 ±3–5 分鐘的估計。</p>
+    <div class="tools" role="group" aria-label="排序">
+      <span>排序</span>
+      <button class="chip" data-sort="price" aria-pressed="true">總價低到高</button>
+      <button class="chip" data-sort="walk" aria-pressed="false">步行最近</button>
+      <button class="chip" data-sort="rating" aria-pressed="false">評分最高</button>
+    </div>
+    <div class="tw"><table class="rt" id="tg"><thead><tr><th>房源</th><th>總價 (TWD)</th><th>整間大小</th><th>走到格但斯克車站</th><th>洗衣機</th><th>床型</th><th>評分</th><th></th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:22px">已排除：12/18–12/22 不開放預訂</h3>
+    <p class="small">Granary Island 公寓（免費停車位）、家庭公寓｜公園景觀｜距離舊城區 15 分鐘、Staywin 公寓 14 號前面公園、格但斯克古城區 Scala 套房 C236。四間在 12/18–12/21 就已不開放。</p>
+    <div class="note">K2012 卡莉娜是「房間」，衛浴與房東或其他住客共用，頁面也沒列出床型。你已回覆可以接受，所以保留，請家人訂前先向房東確認床型與衛浴使用方式。</div>
+  </section>
+
+  <!-- 華沙 -->
+  <section id="waw" hidden aria-label="華沙">
+    <h2>華沙 12/22–12/26，3 人</h2>
+    <p class="sub">清單 3 間全部可訂。</p>
+    <div class="tools" role="group" aria-label="排序">
+      <span>排序</span>
+      <button class="chip" data-sortw="price" aria-pressed="true">總價低到高</button>
+      <button class="chip" data-sortw="walk" aria-pressed="false">步行最近</button>
+      <button class="chip" data-sortw="rating" aria-pressed="false">評分最高</button>
+    </div>
+    <div class="tw"><table class="rt" id="tw"><thead><tr><th>房源</th><th>總價 (TWD)</th><th>整間大小</th><th>走到華沙中央車站</th><th>洗衣機</th><th>床型</th><th>評分</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="note">三間頁面都沒有寫坪數，所以留空。床型都符合「至少一張雙人床」：Grzybowska 是 2 張標準雙人床，Sunny 是 1 張標準雙人床，Art déco 是小型雙人床（你已接受）。</div>
+  </section>
+
+  <!-- 交通 -->
+  <section id="trn" hidden aria-label="交通">
+    <h2>三段交通</h2>
+    <p class="sub">票價與時間來自各交通公司與旅遊網站的公開資訊，出發前請在 jakdojade 或 PKP Intercity 官網再確認。12/25、12/26 是波蘭國定假日，班次可能減少。</p>
+
+    <div class="card route">
+      <h3>① 格但斯克車站 → 格但斯克機場（華勒沙機場 GDN）</h3>
+      <div class="opt">
+        <div class="h">方式</div><div class="h">時間</div><div class="h">票價</div><div class="h">說明</div>
+        <div><b>公車 210</b></div><div>約 35–40 分（尖峰最多 1 小時）</div><div>4.80 PLN</div><div>從車站直達，不用轉乘，航廈外下車。</div>
+        <div><b>火車 SKM＋PKM</b></div><div>含轉乘約 45–60 分</div><div>約 8.5–13 PLN（各來源不同）</div><div>先搭 SKM 到 Wrzeszcz，再轉 PKM 到機場站，有天橋通航廈。</div>
+        <div><b>計程車／Bolt</b></div><div>約 25 分，看路況</div><div>約 60–120 PLN</div><div>4 人帶行李可分攤，較省事。</div>
+      </div>
+    </div>
+
+    <div class="card route">
+      <h3>② 格但斯克車站 → 華沙中央車站</h3>
+      <div class="opt">
+        <div class="h">車種</div><div class="h">時間</div><div class="h">票價</div><div class="h">說明</div>
+        <div><b>EIP Pendolino</b></div><div>約 2 小時 29 分–2 小時 38 分</div><div>浮動，Omio 曾顯示最低約 €17 起</div><div>最快，全程直達，一天有多班。</div>
+        <div><b>EIC／IC</b></div><div>約 3 小時–3 小時 8 分</div><div>通常比 Pendolino 便宜</div><div>較慢但也直達。</div>
+        <div><b>TLK</b></div><div>約 3 小時 15 分</div><div>最低價位</div><div>最慢，不建議帶大行李。</div>
+      </div>
+      <p class="small" style="margin:10px 0 0">PKP Intercity 在出發前 30 天開賣，12/22 的票現在已可購買，促銷價（Super Promo）賣完就恢復原價，聖誕前夕建議早訂。我沒有查到 12/22 當天的確切票價，請在訂票時以實際金額為準。買 PKP 票時可加購 2 PLN 的華沙市區大眾運輸票，下車後可直接搭地鐵與電車。</p>
+    </div>
+
+    <div class="card route">
+      <h3>③ 華沙中央車站 → 華沙蕭邦機場（WAW）</h3>
+      <div class="opt">
+        <div class="h">方式</div><div class="h">時間</div><div class="h">票價</div><div class="h">說明</div>
+        <div><b>SKM S2／S3 火車</b></div><div>約 20–25 分</div><div>4.40 PLN（ZTM 單程票）</div><div>機場站在航廈下方，最快也最便宜。</div>
+        <div><b>公車 175</b></div><div>約 30–45 分</div><div>4.40 PLN</div><div>經過中央車站，約每 10–20 分一班。</div>
+        <div><b>計程車／Bolt</b></div><div>約 20–35 分</div><div>約 40–65 PLN</div><div>3 人帶行李可考慮。</div>
+      </div>
+    </div>
+    <h3>資料來源</h3>
+    <ul class="tight small">
+      <li><a href="https://www.rabbittranspoland.com/post/how-to-get-to-the-airport-in-gdańsk" target="_blank" rel="noopener">Rabbit Trans：格但斯克機場交通</a></li>
+      <li><a href="https://tripjive.com/gdansk-airport-to-city-centre-transport-guide/" target="_blank" rel="noopener">Tripjive：格但斯克機場公車 210</a></li>
+      <li><a href="https://www.airporttransferportal.com/ar/airport-guides/gdn" target="_blank" rel="noopener">Airport Transfer Portal：Taryfa Pomorska 票價</a></li>
+      <li><a href="https://www.omio.co.uk/trains/gdansk/warsaw" target="_blank" rel="noopener">Omio：格但斯克到華沙火車班次</a></li>
+      <li><a href="https://www.intercity.pl/pl/warszawa-gdansk-z-pociagami-pkp-intercity!/" target="_blank" rel="noopener">PKP Intercity：華沙到格但斯克</a></li>
+      <li><a href="https://warszawa19115.pl/en/-/how-to-get-to-the-airport-" target="_blank" rel="noopener">Warszawa 19115：前往蕭邦機場</a></li>
+      <li><a href="https://airconnect.live/en/airports/warsaw-airport-transport-guide" target="_blank" rel="noopener">AirConnect：蕭邦機場交通</a></li>
+    </ul>
+  </section>
+
+  <!-- 華沙其他選項 -->
+  <section id="ext" hidden aria-label="華沙其他選項">
+    <h2>華沙住哪一區</h2>
+    <p class="sub">多數旅遊指南建議第一次去華沙住 Śródmieście（市中心，含中央車站與新世界街一帶），步行可到大部分景點，往機場的 SKM 也最方便。Old Town（舊城）氣氛最好但住宿較貴；Powiśle（維斯瓦河畔）年輕有咖啡館，較安靜；Wola（沃拉）較新，有地鐵，價格較低。</p>
+    <p class="small">你的清單三間都在 Śródmieście 與 Wola 之間，離中央車站 7–16 分鐘，區域選得合理。12/24 下午到 12/26 波蘭多數商店與餐廳休息，住處有廚房和洗衣機會比較從容。</p>
+
+    <h2>Booking.com 3 間</h2>
+    <div class="grid" id="bk"></div>
+    <h2>Agoda 3 間</h2>
+    <div class="grid" id="ag"></div>
+    <div class="note">Agoda 的價格是搜尋頁「每晚價」乘以 4 晚的估算，兩次載入之間會跳動（Hampton 曾從 4,509 變成 4,028）。我沒能在 Agoda 頁面內逐一確認 3 人的床型配置，訂前請先看房型說明。Booking 與 Agoda 頁面沒有一律標示洗衣機，欄位寫「未確認」。</div>
+    <h2>Airbnb 3 間（不在你的清單內）</h2>
+    <p class="sub">用「洗衣機」篩選，整套公寓，12/22–12/26，3 人。</p>
+    <div class="grid" id="ab"></div>
+
+    <h2>和你清單的比較</h2>
+    <div class="tw"><table id="cmp"><thead><tr><th>房源</th><th>平台</th><th>總價 (TWD)</th><th>評分</th><th>床型</th><th>洗衣機</th><th>地點</th></tr></thead><tbody></tbody></table></div>
+    <p style="max-width:65ch;margin-top:14px"><b>結論：</b>你清單裡的 Sunny A/C 仍然最划算，價格最低、有標準雙人床加單人床，評價 166 則也夠多。新找的選項中，Airbnb 的 Muranów 床型與空間最好，價格相近，但評價只有 32 則，且我沒算它到中央車站的步行時間。Booking 的 9th Floor City View 位置最中心（距市中心 300 公尺），評價 9.1，是想用 Booking 彈性取消時的好選擇，但價格比 Sunny 高約 1,250 TWD。飯店類（Hampton、Novotel）最靠近車站，但沒有廚房與洗衣機，3 人住 4 晚反而貴。</p>
+  </section>
+
+  <footer>步行時間：Google 地圖步行路線，起點為 Airbnb 顯示的大概位置。「—」表示頁面沒有寫。評分括號內為評價數。</footer>
+</div>
+
+<script>
+(function(){
+  var dG='?adults=4&check_in=2026-12-18&check_out=2026-12-22';
+  var dW='?adults=3&check_in=2026-12-22&check_out=2026-12-26';
+  var A='https://zh-t.airbnb.com/rooms/';
+  var gdn=[
+    {n:'CiTYSTAY 時尚公寓 長花園',s:'旅客精選｜原價 26,036',p:12919,a:'',w:28,wd:'2.0 公里',wash:'有',bed:'1 小型雙人床、2 單人床、1 沙發床',r:4.83,rc:'',u:A+'1165790382881918737'+dG},
+    {n:'CiTYSTAY 聖巴巴拉公寓',s:'原價 17,699',p:13860,a:'',w:29,wd:'2.0 公里',wash:'有',bed:'1 小型雙人床、2 單人床、1 沙發床',r:4.69,rc:'',u:A+'1184747282785374073'+dG},
+    {n:'Wałowa Vintage 42',s:'推薦｜兩層樓｜建築內免費停車',p:14018,a:'52 m²',w:10,wd:'700 公尺',wash:'有',bed:'1 小型雙人床、2 單人床、1 沙發床',r:4.85,rc:'',u:A+'917264750402611976'+dG,pick:1},
+    {n:'K2012 卡莉娜',s:'房間｜共用衛浴｜床型未列｜離車站約 450 公尺（房東）',p:14946,a:'',w:8,wd:'550 公尺',wash:'有',bed:'頁面未列（2 張床）',r:5.0,rc:'2 則',u:A+'1426984586107166139'+dG,warn:1},
+    {n:'Spacious apt in the heart of Gdansk',s:'超讚房東｜旅客精選',p:15464,a:'',w:19,wd:'1.3 公里',wash:'有',bed:'2 小型雙人床、1 沙發、1 嬰兒床',r:4.94,rc:'222 則',u:A+'6726282'+dG},
+    {n:'Apartament Inez Q4',s:'',p:15756,a:'',w:10,wd:'約 700 公尺',wash:'有（房內）',bed:'2 小型雙人床、1 沙發床',r:4.84,rc:'76 則',u:A+'43839555'+dG},
+    {n:'U Furty 舊城區公寓',s:'超讚房東｜寵物友善',p:16371,a:'',w:15,wd:'1.0 公里',wash:'有',bed:'2 小型雙人床、1 沙發床',r:4.81,rc:'',u:A+'792496627533716085'+dG}
+  ];
+  var waw=[
+    {n:'Sunny A/C flat with balcony near Central Station',s:'推薦｜超讚房東｜冷氣、陽台',p:12065,a:'',w:15,wd:'1.1 公里',wash:'有（房內）',bed:'1 標準雙人床、1 單人床、1 沙發床、1 嬰兒床',r:4.83,rc:'166 則',u:A+'24383927'+dW,pick:1},
+    {n:'Art déco flat, city centre view',s:'旅客精選｜原價 15,680',p:13582,a:'',w:7,wd:'500 公尺',wash:'有（房內）',bed:'1 小型雙人床＋1 沙發床（臥室）、1 沙發床（客廳）',r:4.83,rc:'434 則',u:A+'30936387'+dW},
+    {n:'2-Bedroom Grzybowska Premium Apartment',s:'超讚房東｜新上架，評價少',p:13969,a:'',w:16,wd:'1.1 公里',wash:'有',bed:'2 張標準雙人床',r:5.0,rc:'4 則',u:A+'1791949999678506263'+dW}
+  ];
+  var sortG='price',sortW='price';
+  function row(x){
+    var tr=document.createElement('tr');
+    var rate=x.r?('★ '+x.r.toFixed(2).replace(/0$/,'')+(x.rc?'<div class="small">'+x.rc+'</div>':'')):'—';
+    tr.innerHTML=
+      '<td class="n" data-l="房源"><div class="t">'+x.n+'</div><div class="small">'+(x.pick?'<span class="pill good">推薦</span> ':'')+(x.warn?'<span class="pill warn">請確認</span> ':'')+x.s.replace('推薦｜','')+'</div></td>'+
+      '<td data-l="總價"><span class="price">$'+x.p.toLocaleString('en-US')+'</span></td>'+
+      '<td data-l="大小">'+(x.a||'<span class="small">—</span>')+'</td>'+
+      '<td data-l="步行">'+x.w+' 分<div class="small">'+x.wd+'</div></td>'+
+      '<td data-l="洗衣機"><span class="pill good">'+x.wash+'</span></td>'+
+      '<td data-l="床型">'+x.bed+'</td>'+
+      '<td data-l="評分">'+rate+'</td>'+
+      '<td data-l=""><a class="btn" href="'+x.u+'" target="_blank" rel="noopener">開啟</a></td>';
+    return tr;
+  }
+  function render(id,data,key){
+    var d=data.slice().sort(function(a,b){return key==='price'?a.p-b.p:key==='walk'?a.w-b.w:b.r-a.r;});
+    var tb=document.querySelector('#'+id+' tbody');tb.innerHTML='';
+    d.forEach(function(x){tb.appendChild(row(x));});
+  }
+  render('tg',gdn,sortG);render('tw',waw,sortW);
+  document.querySelectorAll('[data-sort]').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('[data-sort]').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});
+    render('tg',gdn,b.dataset.sort);});});
+  document.querySelectorAll('[data-sortw]').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('[data-sortw]').forEach(function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});
+    render('tw',waw,b.dataset.sortw);});});
+
+  var qB='?checkin=2026-12-22&checkout=2026-12-26&group_adults=3&group_children=0&no_rooms=1';
+  var qA='?checkIn=2026-12-22&los=4&adults=3&rooms=1&children=0';
+  var bk=[
+    {n:'master Wola',t:'Wola 沃拉｜工作室 30 m²',p:'NT$13,151',o:'原價 18,787（黑色星期五）',r:'9.6（1,711 則）',b:'1 特大雙人床＋1 沙發床',w:'未確認',l:'距市中心 1.3 公里',u:'https://www.booking.com/hotel/pl/master-wola-warsaw.zh-tw.html'+qB},
+    {n:'9th Floor City View Apartment',t:'市中心｜1 臥室 44 m²',p:'NT$13,314',o:'原價 14,561',r:'9.1（89 則）',b:'1 雙人床＋1 沙發床',w:'未確認',l:'距市中心 300 公尺',u:'https://www.booking.com/hotel/pl/9th-floor-city-view-apartment.zh-tw.html'+qB},
+    {n:'AApartments Ideal City Center',t:'市中心｜1 臥室 55 m²',p:'NT$17,082',o:'',r:'9.2（798 則）',b:'1 雙人床＋1 沙發床',w:'未確認',l:'距市中心 0.7 公里',u:'https://www.booking.com/hotel/pl/aapartments-ideal-city-center-location.zh-tw.html'+qB}
+  ];
+  var ag=[
+    {n:'RentPlanet Towarowa Towers',t:'Wola 沃拉｜公寓',p:'約 NT$11,576',o:'每晚 2,894 × 4 晚，只剩 1 間',r:'8.5（398 則）',b:'未確認',w:'未確認',l:'距 Rondo Daszyńskiego 地鐵站 123 公尺',u:'https://www.agoda.com/zh-tw/rentplanet-towarowa-towers/hotel/all/warsaw-pl.html'+qA},
+    {n:'華沙市中心希爾頓歡朋飯店',t:'飯店｜1 間房',p:'約 NT$16,112',o:'每晚 4,028 × 4 晚',r:'8.8（14,813 則）',b:'未確認（有加大雙人床＋沙發床房型）',w:'無',l:'距華沙中央車站 396 公尺',u:'https://www.agoda.com/zh-tw/hampton-inn-warsaw-city-centre-poland/hotel/warsaw-pl.html'+qA},
+    {n:'諾富特華莎瓦中心飯店',t:'飯店｜Agoda 分成 2 間房',p:'約 NT$20,096',o:'每晚 5,024 × 4 晚（2 間房）',r:'8.7（15,571 則）',b:'2 間房',w:'無',l:'距 Centrum 地鐵站 169 公尺',u:'https://www.agoda.com/zh-tw/novotel-warszawa-centrum-hotel/hotel/warsaw-pl.html'+qA}
+  ];
+  var ab=[
+    {n:'Enjoy the most Varsovian view in central apt',t:'Śródmieście｜1 臥室 46 m²，5 樓有電梯',p:'$14,195 TWD',o:'原價 21,835',r:'4.91（543 則）',b:'1 小型雙人床＋1 沙發床',w:'有（以洗衣機篩選）',l:'市中心',u:A+'21807549'+dW},
+    {n:'市中心／皇家浴場／大道／港口／托瓦爾',t:'Śródmieście｜2 臥室，1.5 衛浴',p:'$13,025 TWD',o:'可免費取消',r:'4.80（653 則）',b:'2 張小型雙人床',w:'有（以洗衣機篩選）',l:'市中心',u:A+'33469327'+dW},
+    {n:'Green courtyards of Muranow',t:'Muranów｜2 臥室',p:'$12,230 TWD',o:'',r:'4.91（32 則）',b:'1 特大雙人床、1 小型雙人床、1 沙發床',w:'有（洗衣機與烘乾機）',l:'市中心北側，未算步行時間',u:A+'1451487625150632506'+dW}
+  ];
+  function card(x){
+    return '<div class="card"><h3>'+x.n+'</h3><div class="small">'+x.t+'</div>'+
+      '<div class="price" style="margin-top:8px">'+x.p+'</div>'+(x.o?'<div class="small">'+x.o+'</div>':'')+
+      '<ul class="tight small" style="margin:8px 0 12px"><li>評分 '+x.r+'</li><li>床型：'+x.b+'</li><li>洗衣機：'+x.w+'</li><li>'+x.l+'</li></ul>'+
+      '<a class="btn" href="'+x.u+'" target="_blank" rel="noopener">開啟</a></div>';
+  }
+  document.getElementById('bk').innerHTML=bk.map(card).join('');
+  document.getElementById('ag').innerHTML=ag.map(card).join('');
+  document.getElementById('ab').innerHTML=ab.map(card).join('');
+
+  var cmp=[
+    ['Sunny A/C flat（你的清單）','Airbnb','12,065','4.83（166）','標準雙人＋單人＋沙發床','有','步行 15 分到車站'],
+    ['Art déco flat（你的清單）','Airbnb','13,582','4.83（434）','小型雙人＋沙發床 ×2','有','步行 7 分到車站'],
+    ['Grzybowska Premium（你的清單）','Airbnb','13,969','5.0（4）','2 張標準雙人','有','步行 16 分到車站'],
+    ['Green courtyards of Muranow','Airbnb','12,230','4.91（32）','特大雙人＋小型雙人＋沙發床','有（含烘乾機）','北側，未算'],
+    ['9th Floor City View','Booking','13,314','9.1/10（89）','雙人＋沙發床','未確認','距市中心 300 公尺'],
+    ['master Wola','Booking','13,151','9.6/10（1,711）','特大雙人＋沙發床','未確認','Wola，距市中心 1.3 公里'],
+    ['RentPlanet Towarowa','Agoda','約 11,576','8.5/10（398）','未確認','未確認','Wola，近地鐵'],
+    ['Hampton by Hilton','Agoda','約 16,112','8.8/10（14,813）','未確認','無','距車站 396 公尺']
+  ];
+  document.querySelector('#cmp tbody').innerHTML=cmp.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('');
+
+  var tabs=document.querySelectorAll('[data-tab]');
+  function show(id){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===id?'true':'false');});
+    document.querySelectorAll('section').forEach(function(s){s.hidden=s.id!==id;});
+    try{history.replaceState(null,'','#'+id);}catch(e){}
+    window.scrollTo(0,0);
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.tab);});});
+  var h=(location.hash||'').slice(1);
+  if(h&&document.getElementById(h)&&document.querySelector('[data-tab="'+h+'"]'))show(h);
+})();
+</script>
+</body>
+</html>
